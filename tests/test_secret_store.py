@@ -18,6 +18,17 @@ class TestSecretStore(unittest.TestCase):
                 "test-key"
             )
 
+    def test_get_openai_api_key_from_environment(self):
+        with patch.dict(
+            os.environ,
+            {"OPENAI_API_KEY": "openai-test-key"},
+            clear=False
+        ):
+            self.assertEqual(
+                SecretStore().get_api_key("openai"),
+                "openai-test-key"
+            )
+
     def test_reject_empty_api_key(self):
         with self.assertRaises(ValueError):
             SecretStore().set_api_key("")

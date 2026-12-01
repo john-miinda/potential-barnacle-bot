@@ -1,5 +1,6 @@
 PySide6==6.12.0
 google-genai
+openai
 python-dotenv
 keyring
 pyinstaller

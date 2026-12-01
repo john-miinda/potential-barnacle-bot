@@ -1,19 +1,39 @@
 
+import os
+
+from dotenv import load_dotenv
+
 from app.ai.gemini_client import GeminiClient
+from app.ai.openai_client import OpenAIClient
 from app.ai.prompt_manager import TaskPlanningPromptBuilder
 from app.ai.response_parser import AIResponseParser
+
+
+def _create_ai_client():
+    load_dotenv()
+    provider = os.getenv("AI_PROVIDER", "gemini").strip().lower()
+
+    if provider == "gemini":
+        return GeminiClient()
+    if provider == "openai":
+        return OpenAIClient()
+
+    raise ValueError(
+        f"Unsupported AI_PROVIDER '{provider}'. "
+        "Choose 'gemini' or 'openai'."
+    )
 
 
 class AIPlanningService:
 
     def __init__(
         self,
-        gemini_client=None,
+        ai_client=None,
         prompt_builder=None,
         response_parser=None
     ):
-        self.gemini_client = (
-            gemini_client or GeminiClient()
+        self.ai_client = (
+            ai_client if ai_client is not None else _create_ai_client()
         )
 
         self.prompt_builder = (
@@ -34,7 +54,7 @@ class AIPlanningService:
             clarification_history
         )
 
-        ai_response = self.gemini_client.generate_response(
+        ai_response = self.ai_client.generate_response(
             prompt
         )
 

@@ -1,8 +1,10 @@
 
 import unittest
 import json
+import os
 
 from unittest.mock import Mock
+from unittest.mock import patch
 
 from app.ai.planning_service import AIPlanningService
 
@@ -14,7 +16,7 @@ class TestAIPlanningService(unittest.TestCase):
         self.mock_gemini = Mock()
 
         self.service = AIPlanningService(
-            gemini_client=self.mock_gemini
+            ai_client=self.mock_gemini
         )
 
     def valid_ai_response(self):
@@ -55,6 +57,19 @@ class TestAIPlanningService(unittest.TestCase):
         self.assertEqual(len(result.steps), 2)
 
         self.mock_gemini.generate_response.assert_called_once()
+
+    @patch("app.ai.planning_service.OpenAIClient")
+    def test_select_openai_provider_from_environment(self, openai_client):
+        with patch.dict(os.environ, {"AI_PROVIDER": "openai"}):
+            service = AIPlanningService()
+
+        openai_client.assert_called_once_with()
+        self.assertIs(service.ai_client, openai_client.return_value)
+
+    def test_reject_unknown_provider(self):
+        with patch.dict(os.environ, {"AI_PROVIDER": "unknown"}):
+            with self.assertRaisesRegex(ValueError, "Unsupported AI_PROVIDER"):
+                AIPlanningService()
 
     def test_create_plan_with_clarification(self):
 

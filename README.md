@@ -1,5 +1,5 @@
 # potential-barnacle-bot
-AI-powered desktop coding automation application built with Python and Google Gemini.
+AI-powered desktop coding automation application built with Python, Google Gemini, and OpenAI.
 
 ## Development
 
@@ -10,11 +10,18 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-Set the Gemini API key as an environment variable or store it in the Windows credential store:
+Choose a provider with `AI_PROVIDER` (`gemini` or `openai`) and set that provider's
+API key as an environment variable or store it in the Windows credential store.
+The default provider is Gemini. For OpenAI, for example:
 
 ```powershell
-$env:GEMINI_API_KEY = "your-key"
+$env:AI_PROVIDER = "openai"
+$env:OPENAI_API_KEY = "your-key"
 ```
+
+You can optionally set `OPENAI_MODEL` to select an OpenAI model; the default is
+`gpt-4.1-mini`. For Gemini, set `AI_PROVIDER` to `gemini` (or leave it unset)
+and provide `GEMINI_API_KEY`.
 
 Run tests:
 
