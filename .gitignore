@@ -16,4 +16,3 @@ data/*.db
 # Build files
 build/
 dist/
-*.spec

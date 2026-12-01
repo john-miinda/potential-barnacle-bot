@@ -24,12 +24,15 @@ class AIPlanningService:
             response_parser or AIResponseParser()
         )
 
-    def create_plan(self, task):
+    def create_plan(self, task, clarification_history=None):
 
         if not isinstance(task, str) or not task.strip():
             raise ValueError("Task cannot be empty.")
 
-        prompt = self.prompt_builder.build_prompt(task)
+        prompt = self.prompt_builder.build_prompt(
+            task,
+            clarification_history
+        )
 
         ai_response = self.gemini_client.generate_response(
             prompt

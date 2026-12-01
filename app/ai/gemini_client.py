@@ -5,6 +5,7 @@ import time
 from dotenv import load_dotenv
 from google import genai
 from google.genai import errors
+from app.services.secret_store import SecretStore
 
 
 class GeminiClient:
@@ -12,12 +13,15 @@ class GeminiClient:
     def __init__(self):
         load_dotenv()
 
-        self.api_key = os.getenv("GEMINI_API_KEY")
+        self.api_key = (
+            os.getenv("GEMINI_API_KEY")
+            or SecretStore().get_api_key()
+        )
 
         if not self.api_key:
             raise ValueError(
                 "GEMINI_API_KEY was not found. "
-                "Check your .env file."
+                "Set it in the environment or application secret store."
             )
 
         self.client = genai.Client(api_key=self.api_key)

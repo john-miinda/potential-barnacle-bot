@@ -6,6 +6,7 @@ class AgentState(Enum):
     IDLE = "Idle"
     PLANNING = "Planning"
     WAITING_FOR_APPROVAL = "Waiting for approval"
+    READY_FOR_EXECUTION = "Ready for execution"
     EXECUTING = "Executing"
     PAUSED = "Paused"
     RECOVERING = "Recovering"
@@ -36,9 +37,14 @@ class ExecutionState:
         },
 
         AgentState.WAITING_FOR_APPROVAL: {
-            AgentState.EXECUTING,
+            AgentState.READY_FOR_EXECUTION,
             AgentState.PAUSED,
             AgentState.FAILED,
+            AgentState.CANCELLED
+        },
+
+        AgentState.READY_FOR_EXECUTION: {
+            AgentState.EXECUTING,
             AgentState.CANCELLED
         },
 

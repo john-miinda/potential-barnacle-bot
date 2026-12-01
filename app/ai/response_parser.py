@@ -4,15 +4,10 @@ import re
 
 from dataclasses import dataclass
 
+from app.core.task_planner import TaskStep
 
-@dataclass(frozen=True)
-class PlanStep:
 
-    id: int
-    description: str
-    action: str
-    risk: str
-    expected_result: str
+PlanStep = TaskStep
 
 
 @dataclass(frozen=True)

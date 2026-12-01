@@ -73,6 +73,12 @@ class TestAIAgentController(unittest.TestCase):
             self.controller.get_current_plan()
         )
 
+        plan_step = self.controller.get_current_plan().step_details[0]
+        self.assertEqual(plan_step.id, 1)
+        self.assertEqual(plan_step.action, "Create project folders")
+        self.assertEqual(plan_step.risk, "low")
+        self.assertEqual(plan_step.expected_result, "Folders created")
+
     def test_ai_clarification_required(self):
 
         self.mock_service.create_plan.return_value = (
@@ -98,6 +104,68 @@ class TestAIAgentController(unittest.TestCase):
         self.assertIsNone(
             self.controller.get_current_plan()
         )
+
+    def test_clarification_answer_triggers_replanning(self):
+
+        self.mock_service.create_plan.side_effect = [
+            self.clarification_response(),
+            self.ready_response()
+        ]
+
+        self.controller.start_task(
+            "Build an application"
+        )
+
+        self.controller.create_ai_plan()
+
+        self.controller.provide_clarification(
+            "Java"
+        )
+
+        response = self.controller.create_ai_plan()
+
+        self.assertEqual(response.status, "ready")
+        self.assertEqual(
+            self.controller.get_agent_state(),
+            AgentState.WAITING_FOR_APPROVAL
+        )
+        self.assertEqual(
+            self.controller.get_clarification_history(),
+            (
+                {
+                    "question": "Which programming language?",
+                    "answer": "Java"
+                },
+            )
+        )
+        self.assertIsNotNone(
+            self.controller.get_current_plan()
+        )
+
+        _, kwargs = (
+            self.mock_service.create_plan.call_args_list[1]
+        )
+        self.assertEqual(
+            kwargs["clarification_history"],
+            [{
+                "question": "Which programming language?",
+                "answer": "Java"
+            }]
+        )
+
+    def test_cannot_answer_without_pending_question(self):
+
+        self.controller.start_task(
+            "Build an application"
+        )
+
+        with self.assertRaisesRegex(
+            ValueError,
+            "no pending clarification"
+        ):
+            self.controller.provide_clarification(
+                "Java"
+            )
 
     def test_plan_requires_approval(self):
 

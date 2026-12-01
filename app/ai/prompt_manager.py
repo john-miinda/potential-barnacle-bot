@@ -56,13 +56,47 @@ Do not claim that an action has already been completed.
 Return JSON only. No Markdown formatting.
 """
 
-    def build_prompt(self, task):
+    def build_prompt(self, task, clarification_history=None):
 
         if not isinstance(task, str) or not task.strip():
             raise ValueError("Task cannot be empty.")
 
-        return (
+        prompt = (
             self.SYSTEM_INSTRUCTION
-            + "\n\nUSER TASK:\n"
+            + "\n\nORIGINAL USER TASK:\n"
             + task.strip()
         )
+
+        if clarification_history:
+            if not isinstance(clarification_history, (list, tuple)):
+                raise ValueError(
+                    "Clarification history must be a list or tuple."
+                )
+
+            prompt += "\n\nCLARIFICATION HISTORY:"
+
+            for index, exchange in enumerate(clarification_history, start=1):
+                if not isinstance(exchange, dict):
+                    raise ValueError(
+                        "Every clarification exchange must be an object."
+                    )
+
+                question = exchange.get("question")
+                answer = exchange.get("answer")
+
+                if (
+                    not isinstance(question, str)
+                    or not question.strip()
+                    or not isinstance(answer, str)
+                    or not answer.strip()
+                ):
+                    raise ValueError(
+                        "Clarification exchanges require a question and answer."
+                    )
+
+                prompt += (
+                    f"\n{index}. Assistant question: {question.strip()}"
+                    f"\n   User answer: {answer.strip()}"
+                )
+
+        return prompt

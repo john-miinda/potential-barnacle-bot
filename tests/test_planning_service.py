@@ -81,6 +81,41 @@ class TestAIPlanningService(unittest.TestCase):
             "Which language?"
         )
 
+    def test_clarification_context_is_added_to_prompt(self):
+
+        self.mock_gemini.generate_response.return_value = (
+            self.valid_ai_response()
+        )
+
+        history = [{
+            "question": "Which language?",
+            "answer": "Python"
+        }]
+
+        self.service.create_plan(
+            "Build an application",
+            clarification_history=history
+        )
+
+        prompt = (
+            self.mock_gemini.generate_response
+            .call_args.args[0]
+        )
+
+        self.assertIn("ORIGINAL USER TASK:", prompt)
+        self.assertIn("Which language?", prompt)
+        self.assertIn("Python", prompt)
+
+    def test_reject_invalid_clarification_history(self):
+
+        with self.assertRaises(ValueError):
+            self.service.create_plan(
+                "Build an application",
+                clarification_history=["invalid"]
+            )
+
+        self.mock_gemini.generate_response.assert_not_called()
+
     def test_reject_empty_task(self):
 
         with self.assertRaises(ValueError):
